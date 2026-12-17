@@ -15,7 +15,7 @@ const {
 } = require("../controllers/profileController");
 const {
     protect
-} = require("../Middlewares/authMiddleware");
+} = require("../middlewares/authMiddleware");
 
 
 // GET /api/profile/me

@@ -11,13 +11,13 @@ const {
 } = require('../controllers/submissionController');
 
 // 1. Import 'protect' from authMiddleware
-const { protect } = require("../Middlewares/authMiddleware");
+const { protect } = require("../middlewares/authMiddleware");
 
 // 2. Import 'authorizeRoles' from roleMiddleware
-const { authorizeRoles } = require("../Middlewares/roleMiddleware");
+const { authorizeRoles } = require("../middlewares/roleMiddleware");
 
 // 3. File upload middleware
-const upload = require("../Middlewares/uploadMiddleware");
+const upload = require("../middlewares/uploadMiddleware");
 
 
 // =====================================================

@@ -9,7 +9,7 @@ const {
   forgotPassword,
   resetPassword,
 }                    = require('../controllers/authController');
-const { protect } = require('../Middlewares/authMiddleware');
+const { protect } = require('../middlewares/authMiddleware');
 
 // ─── Public Routes ────────────────────────────────────────────────────────────
 

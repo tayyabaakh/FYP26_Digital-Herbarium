@@ -24,8 +24,8 @@ const {
     deactivateUser,
     activateUser,
 } = require('../controllers/adminController');
-const { protect } = require('../Middlewares/authMiddleware');
-const { authorizeRoles } = require('../Middlewares/roleMiddleware');
+const { protect } = require('../middlewares/authMiddleware');
+const { authorizeRoles } = require('../middlewares/roleMiddleware');
 const { getDashboardStats } = require('../controllers/adminDashboardController');
 
 // Every route below gets both middleware applied

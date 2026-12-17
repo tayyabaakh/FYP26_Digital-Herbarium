@@ -8,7 +8,7 @@ const {
 
 const {
     protect
-} = require("../Middlewares/authMiddleware");
+} = require("../middlewares/authMiddleware");
 
 
 /**
