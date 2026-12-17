@@ -1,364 +1,394 @@
 # Karachi University Herbarium
 
-A web application for browsing botanical specimens and managing botanist-submitted herbarium records.
-
 [![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 [![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)](https://expressjs.com/)
 [![MySQL](https://img.shields.io/badge/MySQL-mysql2-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
 
-## Overview
+Karachi University Herbarium is a full-stack web application for browsing and managing botanical specimen records. It provides public herbarium listings and family/species exploration, plus role-based workflows for botanists and administrators.
 
-Karachi University Herbarium  provides a searchable web interface for herbarium specimen records, alongside application and review workflows for botanists and administrators. It is intended for people exploring botanical collections, botanists submitting specimen metadata, and administrators managing access and reviewing records.
+Approved botanists can submit specimen information and images for review. Administrators can manage botanist applications, review specimen submissions, monitor dashboard statistics, and maintain herbarium records.
 
-The implemented workflow lets an applicant request botanist access, an administrator review the application, and an approved botanist submit records for review. Public visitors can browse the herbarium and plant records. The API also includes image-based extraction of specimen-label metadata to help populate a submission form.
-
-## Features
+## Main Features
 
 ### Public
-
-- Browse plant and herbarium records, with taxonomy and collection details.
-- View informational pages for About, Faculty and Staff, and Contact.
-- Submit a botanist application and request a password reset.
+- Browse and search herbarium specimens.
+- Filter records by family and scientific name.
+- Explore botanical families and species pages.
+- View public plant details and location information.
+- Read About, Faculty and Staff, and Contact pages.
+- Apply to become a botanist.
+- Request and complete password resets.
 
 ### Botanist
-
-- View a dashboard and profile.
-- Create manual or AI-assisted specimen submissions, save drafts, and view submissions.
-- Upload specimen images as part of a submission.
+- View botanist dashboard metrics.
+- Create new specimen submissions.
+- Save submission drafts.
+- Upload specimen images.
+- Use AI-assisted specimen-label extraction.
+- View submitted records and their review status.
+- View and update the profile.
 
 ### Administrator
-
-- Review and approve or reject botanist applications.
-- Review and approve or reject specimen submissions.
-- View dashboard metrics and browse herbarium records.
-- List users and activate or deactivate accounts through backend endpoints.
+- Review, approve, or reject botanist applications.
+- Review, approve, or reject plant submissions.
+- Activate or deactivate users.
+- View dashboard statistics and submission trends.
+- Browse and update herbarium records.
 
 ## Tech Stack
 
-| Category | Technologies confirmed in project code |
+| Area | Technology |
 | --- | --- |
-| Frontend | React 19, Vite 7, React Router, Redux Toolkit |
+| Frontend | React 19, Vite 7, React Router 7, Redux Toolkit |
+| Styling | Tailwind CSS 4, Material UI, CSS |
+| API client | Axios |
 | Backend | Node.js, Express 5 |
-| Database | MySQL through `mysql2/promise` connection pooling |
-| Authentication | JSON Web Tokens (`jsonwebtoken`), password hashing with `bcryptjs` |
-| State management | Redux Toolkit |
-| Styling and UI | Tailwind CSS 4, Material UI, plain CSS |
-| Charts and icons | Recharts, Lucide React, React Icons, Material UI Icons |
-| HTTP and media | Axios, Multer, Cloudinary, OpenSeadragon, Leaflet |
-| AI and email | Groq SDK for label metadata extraction; Nodemailer for email flows |
-| Deployment configuration | Vercel SPA rewrite configuration is present; no backend deployment manifest is checked in |
+| Database | MySQL using `mysql2/promise` |
+| Authentication | JWT (`jsonwebtoken`) and `bcryptjs` |
+| Media storage | Cloudinary and Multer |
+| AI extraction | Groq SDK |
+| Email | Nodemailer |
+| Data and visualization | Recharts, Leaflet, OpenSeadragon |
 
-## System Architecture
+## Architecture
 
 ```mermaid
 flowchart LR
-    Browser[React frontend] -->|HTTP / JSON and image uploads| API[Express API]
-    API -->|mysql2 connection pool| DB[(MySQL)]
-    API -->|Specimen image uploads| Cloudinary[Cloudinary]
-    API -->|Label metadata extraction| Groq[Groq API]
-    API -->|Password and rejection emails| SMTP[SMTP provider via Nodemailer]
+    Browser[React SPA] -->|REST API, JSON, multipart uploads| API[Express API]
+    API -->|Parameterized queries| DB[(MySQL)]
+    API -->|Specimen images| Cloudinary[Cloudinary]
+    API -->|Label image extraction| Groq[Groq API]
+    API -->|Password/reset and rejection mail| SMTP[SMTP provider]
 ```
 
-The frontend owns page navigation, role-specific views, client state, and API requests. The Express application mounts route modules and delegates business logic to controllers and services. Middleware handles JWT verification, role authorization on selected routes, and image upload parsing. The database module provides the MySQL connection pool. Cloudinary, Groq, and SMTP are used for media, AI-assisted label extraction, and email respectively.
+The frontend is organized by screens, reusable components, API modules, Redux authentication state, and route guards. The backend uses Express routers, controllers, middleware, configuration modules, and services.
 
 ## Project Structure
 
 ```text
 DigitalHerbarium_fyp26/
 ├── Backend/
-│   ├── config/          # MySQL pool and Cloudinary configuration
-│   ├── controllers/     # Authentication, admin, profile, plant, and submission handlers
-│   ├── Middlewares/     # JWT/role checks and image upload handling
-│   ├── models/          # Partial checked-in SQL schema
-│   ├── routes/          # Express API route modules
-│   ├── scripts/         # Admin account seeding script
-│   ├── services/        # Email helpers and service modules
-│   └── server.js        # Express app setup and route mounting
+│   ├── config/           # MySQL and Cloudinary configuration
+│   ├── controllers/      # Authentication and feature handlers
+│   ├── Middlewares/      # JWT, role, and image upload middleware
+│   ├── models/           # Checked-in partial SQL definitions
+│   ├── routes/           # Express route modules
+│   ├── scripts/          # Import, migration, parsing, and admin seed utilities
+│   └── services/         # AI-related and email services
 ├── frontend/
-│   ├── public/          # Static frontend assets
+│   ├── public/
 │   └── src/
-│       ├── api/         # Axios client and API functions
-│       ├── components/  # Shared UI and public/admin/botanist screens
-│       ├── routes/      # Frontend route guards
-│       └── store/       # Redux store and authentication state
-├── package.json         # Root dependencies; no root scripts
+│       ├── api/          # Axios client and endpoint modules
+│       ├── components/   # Screens and reusable UI
+│       ├── routes/       # Public and role-based route guards
+│       └── store/        # Redux store and auth slice
+├── package.json          # Repository-level utility dependencies
 └── README.md
 ```
 
+## Prerequisites
+
+- Node.js and npm
+- MySQL
+- Cloudinary credentials for image uploads
+- A Groq API key for AI-assisted label extraction
+- SMTP credentials for password-reset and rejection emails
+- A JWT secret
+
+No Node.js or npm version is pinned in the repository.
+
 ## Installation
 
-### Prerequisites
-
-- Node.js and npm. The repository does not pin a Node.js version.
-- A MySQL server and a database schema compatible with the backend queries.
-- Service credentials for integrations used in your chosen workflows (Cloudinary, Groq, and SMTP email).
-
-### Clone Repository
+Clone and enter the repository:
 
 ```bash
 git clone https://github.com/tayyabaakh/FYP26_Digital-Herbarium.git
 cd FYP26_Digital-Herbarium
 ```
 
-### Install Dependencies
-
-Install each application from its own directory:
+Install backend dependencies:
 
 ```bash
 cd Backend
 npm install
 ```
 
-In a second terminal at the repository root:
+Install frontend dependencies:
 
 ```bash
-cd frontend
+cd ../frontend
 npm install
 ```
 
-## Environment Variables
+## Backend Environment Variables
 
-There is no checked-in `.env.example`. Create `Backend/.env` locally and provide the variables required for the services you run. The names below are read by active backend code; values are examples/placeholders, not project credentials.
+Create `Backend/.env`:
 
 ```env
-# Backend listener and MySQL connection
+# Server
 PORT=4000
+
+# MySQL
 DB_HOST=localhost
 DB_PORT=3306
 DB_USER=your_mysql_user
 DB_PASSWORD=your_mysql_password
-DB_NAME=flora_digitalis
+DB_NAME=your_database_name
 
-# JWT creation and verification
+# Authentication
 JWT_SECRET=replace_with_a_long_random_secret
 JWT_EXPIRES_IN=7d
 
-# Password-reset link origin
+# Password-reset origin
 CLIENT_URL=http://localhost:5173
 
-# First administrator only: used by npm run seed
+# Administrator seed account
 ADMIN_NAME=Herbarium Administrator
 ADMIN_EMAIL=admin@example.com
 ADMIN_PASSWORD=replace_with_a_strong_password
 
-# Specimen image uploads
+# Cloudinary
 CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_cloudinary_api_key
-CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
 
-# AI-assisted specimen-label extraction
+# Groq
 GROQ_API_KEY=your_groq_api_key
 
-# SMTP email flows
-EMAIL_USER=your_email@example.com
-EMAIL_PASS=your_email_app_password
+# Email
 EMAIL_HOST=smtp.gmail.com
 EMAIL_PORT=587
+EMAIL_USER=your_email@example.com
+EMAIL_PASS=your_email_app_password
 ```
 
-`PORT` defaults to `4000`; `JWT_EXPIRES_IN` defaults to `7d`; and `CLIENT_URL` defaults to `http://localhost:5173`. `EMAIL_HOST` and `EMAIL_PORT` default to `smtp.gmail.com` and `587` in the reset-email service. Set `DB_PORT` explicitly: the current database configuration falls back to `4000` when it is omitted, which is not the usual MySQL port.
+`PORT` defaults to `4000`, `JWT_EXPIRES_IN` defaults to `7d`, and `CLIENT_URL` defaults to `http://localhost:5173`. The database configuration requires `DB_PORT` and currently falls back to `4000` rather than MySQL's default `3306` when it is omitted.
 
-The frontend API client reads `VITE_API_URL`, for example `VITE_API_URL=http://localhost:4000/api`, but `frontend/src/api/api.js` currently declares a second `baseURL` value pointing to localhost after that environment-based value. The latter takes precedence. As a result, setting `VITE_API_URL` alone currently does not configure the shared API client for a different host. Password-reset screens and the admin dashboard also contain direct localhost API URLs.
+Create `frontend/.env.local` with the backend API prefix:
 
-Keep `.env` files and all credentials out of version control.
+```env
+VITE_API_URL=http://localhost:4000/api
+```
+
+Do not commit `.env` or `.env.local` files.
 
 ## Database Setup
 
-The backend uses MySQL via `mysql2/promise`, configured as a connection pool. Create the database and user, then provision the full schema expected by the controllers. For example, database creation can start with:
+The repository does not contain a complete, final schema or migration runner. `Backend/models/user.sql` contains a partial users-and-applications schema, but several active controllers require additional tables and columns, including:
 
-```sql
-CREATE DATABASE flora_digitalis CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
+- `botanist_applications` fields used by the current application and approval flows
+- `botanist_submissions`
+- `herbarium_data`
 
-The repository does **not** contain a complete schema or data dump. `Backend/models/user.sql` is partial: its active statements select the database `test`, drop `users`, and define `users` and `botanist_applications`; it does not define `botanist_submissions` or `herbarium_data`. Some active controller queries also expect columns not present in those checked-in table definitions. Do not run this SQL file against a database containing data. Verify and provision the schema used by your environment before running the application.
+The checked-in SQL currently defines `botanist_applications` with a `user_id` foreign key, while the active `applyAsBotanist` controller inserts directly into that table using applicant fields such as `full_name`, `email`, and `password`. Provision and reconcile the schema to match the controller queries before running the application.
 
-The `users` table defines account identity, role, activation state, and timestamps. `botanist_applications` contains applicant and qualification data and a foreign key to `users.id` with `ON DELETE CASCADE`. Submission and published herbarium tables are used by the API, but their DDL is not included.
+The database configuration also enables SSL by default. A local MySQL instance may require that setting to be adjusted in `Backend/config/db.js`.
 
-To create an administrator, configure `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `JWT_SECRET`, then run from `Backend/`:
+## Create the Initial Administrator
+
+After the required tables and columns exist:
 
 ```bash
+cd Backend
 npm run seed
 ```
 
-The seed script checks for an existing admin before inserting one. The database schema must already provide the columns used by the script.
+The seed script creates the configured account only when an account with that email does not already exist.
 
-## Running the Project
+## Running Locally
 
-Start the backend in one terminal:
+Start the backend:
 
 ```bash
 cd Backend
 npm run dev
 ```
 
-The backend uses `nodemon` in development and listens on port `4000` by default. Its health endpoint is `GET /`.
+The API listens at `http://localhost:4000` by default.
 
-Start the frontend in another terminal:
+Start the frontend in a separate terminal:
 
 ```bash
 cd frontend
 npm run dev
 ```
 
-Vite prints the local development URL, typically `http://localhost:5173`.
+Vite normally serves the application at `http://localhost:5173`.
 
-Available frontend scripts, defined in `frontend/package.json`:
+### Package Scripts
+
+Backend:
 
 ```bash
+npm start    # node server.js
+npm run dev  # nodemon server.js
+npm run seed # create/configure an administrator
+```
+
+Frontend:
+
+```bash
+npm run dev
 npm run build
 npm run lint
 npm run preview
 ```
 
-Available backend scripts, defined in `Backend/package.json`:
+## API Routes
 
-```bash
-npm start
-npm run dev
-npm run seed
+Protected routes expect:
+
+```text
+Authorization: Bearer <jwt>
 ```
-
-## API Documentation
-
-Unless noted otherwise, routes are mounted under `/api`. Protected routes expect `Authorization: Bearer <token>`. The tables below describe registered paths; they do not imply the incomplete checked-in database schema is sufficient to run every handler.
 
 ### Authentication
 
-| Method | Endpoint | Access | Description |
-| --- | --- | --- | --- |
-| `POST` | `/api/auth/apply` | Public | Submit a botanist application |
-| `POST` | `/api/auth/login` | Public | Authenticate a user |
-| `GET` | `/api/auth/me` | JWT required | Return the authenticated user's profile |
-| `POST` | `/api/auth/forgot-password` | Public | Request a password-reset email |
-| `POST` | `/api/auth/reset-password/:token` | Public | Reset a password using a token |
+| Method | Endpoint | Access |
+| --- | --- | --- |
+| `POST` | `/api/auth/apply` | Public |
+| `POST` | `/api/auth/login` | Public |
+| `GET` | `/api/auth/me` | JWT |
+| `POST` | `/api/auth/forgot-password` | Public |
+| `POST` | `/api/auth/reset-password/:token` | Public |
+
+### Public Records
+
+| Method | Endpoint | Access |
+| --- | --- | --- |
+| `GET` | `/api/plants` | Public |
+| `GET` | `/api/plants/:id` | Public |
+| `GET` | `/api/herbarium` | Public |
+| `PUT` | `/api/herbarium/:id` | Public route registration |
+| `POST` | `/api/ai/identify` | Public |
+
+The herbarium update route is registered without authentication middleware in the current source.
 
 ### Botanist and Profile
 
-| Method | Endpoint | Access | Description |
-| --- | --- | --- | --- |
-| `GET` | `/api/botanist/dashboard` | JWT required | Return botanist dashboard data |
-| `POST` | `/api/submissions` | JWT required; botanist handler | Create a specimen submission; accepts an optional `image` upload |
-| `POST` | `/api/submissions/draft` | JWT required; botanist handler | Save a submission draft |
-| `GET` | `/api/submissions/my` | JWT required; botanist handler | List the current user's submissions |
-| `GET` | `/api/profile/me` | JWT required | Read the current profile |
-| `PUT` | `/api/profile/me` | JWT required | Update the current profile |
-| `PATCH` | `/api/profile/settings` | JWT required | Settings route; current handler does not persist settings |
+| Method | Endpoint | Access |
+| --- | --- | --- |
+| `GET` | `/api/botanist/dashboard` | JWT |
+| `POST` | `/api/submissions` | JWT; botanist check |
+| `POST` | `/api/submissions/draft` | JWT; botanist check |
+| `GET` | `/api/submissions/my` | JWT |
+| `GET` | `/api/profile/me` | JWT |
+| `PUT` | `/api/profile/me` | JWT |
+| `PATCH` | `/api/profile/settings` | JWT |
 
-### Public Plant and AI Routes
+### Administrator
 
-| Method | Endpoint | Access | Description |
-| --- | --- | --- | --- |
-| `GET` | `/api/plants` | Public | List plant records |
-| `GET` | `/api/plants/:id` | Public | Get a plant by specimen identifier |
-| `GET` | `/api/herbarium` | Public | Browse/filter herbarium records |
-| `POST` | `/api/ai/identify` | Public | Extract label metadata from an uploaded image using Groq |
+| Method | Endpoint | Access |
+| --- | --- | --- |
+| `GET` | `/api/admin/applications` | Admin |
+| `GET` | `/api/admin/applications/:id` | Admin |
+| `PUT` | `/api/admin/applications/:id/approve` | Admin |
+| `PUT` | `/api/admin/applications/:id/reject` | Admin |
+| `DELETE` | `/api/admin/applications/:id` | Admin |
+| `GET` | `/api/admin/users` | Admin |
+| `PUT` | `/api/admin/users/:id/deactivate` | Admin |
+| `PUT` | `/api/admin/users/:id/activate` | Admin |
+| `GET` | `/api/admin/dashboard-stats` | Admin |
+| `GET` | `/api/submissions/admin/all` | Admin |
+| `PUT` | `/api/submissions/admin/approve/:id` | Admin |
+| `PUT` | `/api/submissions/admin/reject/:id` | Admin |
 
-### Administration and Review
+## Frontend Routes
 
-| Method | Endpoint | Access | Description |
-| --- | --- | --- | --- |
-| `GET` | `/api/admin/applications` | Admin | List applications; supports a `status` query filter |
-| `GET` | `/api/admin/applications/:id` | Admin | Read an application |
-| `PUT` | `/api/admin/applications/:id/approve` | Admin | Approve an application |
-| `PUT` | `/api/admin/applications/:id/reject` | Admin | Reject an application |
-| `DELETE` | `/api/admin/applications/:id` | Admin | Delete an application |
-| `GET` | `/api/admin/users` | Admin | List users |
-| `PUT` | `/api/admin/users/:id/deactivate` | Admin | Deactivate a user |
-| `PUT` | `/api/admin/users/:id/activate` | Admin | Activate a user |
-| `GET` | `/api/admin/dashboard-stats` | **No auth middleware** | Return dashboard metrics, trends, and pending actions |
-| `GET` | `/api/submissions/admin/all` | Admin | List submissions for review |
-| `PUT` | `/api/submissions/admin/approve/:id` | Admin | Approve a submission |
-| `PUT` | `/api/submissions/admin/reject/:id` | Admin | Reject a submission |
+| Route | Access |
+| --- | --- |
+| `/`, `/home`, `/about`, `/contact`, `/faculty-and-staff` | Public |
+| `/listing`, `/family-listing`, `/family-listing/:familyName` | Public |
+| `/plant-details/:id` | Public |
+| `/login`, `/apply`, `/forgot-password`, `/reset-password/:token` | Public auth flows |
+| `/admin/*` | Admin |
+| `/botanist/*` | Botanist |
 
-The backend also serves files under `/uploads/*` as static content; this route is mounted outside the `/api` prefix.
+## Workflows
 
-## Authentication & Authorization
+### Botanist Application
 
-- The login handler verifies account passwords using `bcryptjs` and issues JWTs signed with `JWT_SECRET`.
-- The frontend stores the JWT and serialized user in `localStorage`. Its Axios request interceptor attaches the token as a bearer authorization header.
-- On application startup, the frontend requests the current user when a stored token exists. The backend `protect` middleware verifies the token and checks that the account still exists and is active.
-- `authorizeRoles` checks roles on administrator application, user-management, and submission-review routes. Frontend route guards also restrict admin and botanist page areas.
-- Botanist application and login are public endpoints. Application approval changes account access in the application workflow.
+1. A visitor submits an application.
+2. The application is stored as pending.
+3. An administrator approves or rejects it.
+4. Approval creates/promotes the botanist account and permits botanist submission routes.
+5. Rejection stores review information and can trigger a rejection email.
 
-The admin dashboard stats route is an exception: it is registered without `protect` or `authorizeRoles`. It should not be treated as an administrator-only endpoint in the current implementation.
+### Specimen Submission
 
-## Application Workflow
+1. A botanist enters specimen metadata manually or extracts it from a label image.
+2. The specimen is uploaded with an optional image.
+3. The submission is stored with `pending` status.
+4. An administrator approves or rejects the submission.
+5. Approved submissions feed the approved-record data used by the herbarium interfaces.
 
-```text
-Applicant submits botanist application
-              ↓
-Administrator reviews application
-        ┌─────┴─────┐
-     Rejected    Approved
-                    ↓
-          Botanist submits a record
-                    ↓
-       Administrator reviews submission
-        ┌───────────┴───────────┐
-     Rejected                Approved
-                                ↓
-                  Record added to herbarium data
-```
+## Authentication and Authorization
 
-This describes the intended source-code workflow. A deployment needs the complete, compatible database schema for these operations; the repository's partial SQL file is not sufficient to initialize it.
+- Login verifies credentials with `bcryptjs` and issues a JWT.
+- The frontend stores the token and user in `localStorage`.
+- Axios attaches the token to subsequent API requests.
+- A 401 response other than login clears auth state and redirects to `/login`.
+- The backend `protect` middleware validates the JWT and loads the current account state.
+- Selected routes use role middleware for admin-only or botanist-only operations.
+- Frontend route guards provide additional role-based navigation protection.
 
+## Upload and AI Constraints
 
-## API / Backend Architecture
-
-- `routes/` maps HTTP paths to middleware and controller handlers.
-- `controllers/` contains authentication, botanist application, submission, profile, herbarium, plant, and dashboard request logic.
-- `Middlewares/` contains JWT verification, role authorization, and image upload configuration.
-- `routes/aiRoutes.js` calls Groq for specimen-label metadata extraction; `services/` contains email delivery helpers.
-- `config/db.js` creates the MySQL connection pool; `config/cloudinary.js` configures image hosting.
-- `scripts/seedAdmin.js` creates the initial administrator account.
-
-## Security
-
-- Passwords are hashed and compared with `bcryptjs` in the authentication flow.
-- JWTs are verified by backend middleware; protected requests also check the account's current active state.
-- Selected API routes use role authorization middleware.
-- SQL statements in the reviewed controllers use `mysql2` parameter placeholders for user-supplied values.
-- CORS is configured with an explicit frontend-origin allowlist in `Backend/server.js`.
-- Submission image uploads allow JPG, PNG, and WEBP and are limited to 5 MB by the shared upload middleware. The AI extraction route has a separate 20 MB limit.
-- Credentials are read from environment variables in application code.
-
-The admin dashboard metrics endpoint does not currently use authentication middleware. CORS is not a substitute for API authorization.
-
-## Error Handling
-
-The backend returns a JSON 404 response for unmatched routes and a generic JSON 500 response from its final error middleware. Controllers also handle errors for their own operations. The frontend Axios response interceptor clears stored auth state and redirects to `/login` on HTTP 401 responses, except for login requests, whose errors are left to the login flow.
+- Submission uploads accept JPEG, PNG, and WEBP.
+- Submission upload size is limited to 5 MB.
+- AI label extraction accepts an uploaded `image` and has a 20 MB limit.
+- Submission images are uploaded to the `flora-digitalis/specimens` Cloudinary folder.
+- The AI route sends the image to Groq and expects structured botanical metadata in a JSON response.
 
 ## Deployment
 
-`frontend/vercel.json` configures a Vercel rewrite to `index.html` for client-side routes. The repository does not include a backend-specific deployment manifest or automated deployment workflow. `Backend/server.js` uses `PORT` when set and otherwise listens on port `4000`.
+`frontend/vercel.json` rewrites all frontend paths to `index.html` for React Router.
 
-The source references a Vercel frontend origin in the backend CORS allowlist and a Render API URL in the frontend API client. These are code-level configuration references, not proof that either deployment is currently available. In the API client, the later localhost `baseURL` currently takes precedence over the Render URL and `VITE_API_URL`.
+The backend is not accompanied by a deployment manifest or migration workflow. Configure:
+
+- an externally reachable MySQL database,
+- `VITE_API_URL` for the deployed frontend,
+- deployed frontend origins in the backend CORS allowlist,
+- `PORT`, JWT, SMTP, Cloudinary, and Groq environment variables,
+- and HTTPS-compatible database settings.
+
+The CORS configuration currently includes two Vercel frontend origins and `http://localhost:5173`.
+
+## Security Notes
+
+- Passwords are hashed with `bcryptjs`.
+- JWT verification is used on protected routes.
+- Route logic uses parameterized SQL queries.
+- Credentials are loaded from environment variables.
+- Keep JWT, database, Cloudinary, Groq, and SMTP credentials out of source control.
+- Several routes should be reviewed before production deployment, including the public herbarium update route and the completeness of role checks.
 
 ## Testing
 
-Automated tests are not currently included in the repository. The frontend provides `npm run lint` and `npm run build` scripts; no test script is declared in either application package.
+No automated test suite is currently configured. The frontend defines lint and build scripts, while the backend currently defines start, development, and administrator-seed scripts only.
 
-## Future Improvements
-
-- Add complete, non-destructive database migrations/schema and seed data for every table used by the API.
-- Resolve the frontend API URL configuration and make CORS origins environment-configurable.
-- Protect the admin dashboard stats endpoint with JWT and admin-role middleware.
-- Add automated tests for authentication, role permissions, and application/submission review workflows.
+Before production use, add tests for:
+- authentication and password reset,
+- frontend route guards,
+- role authorization,
+- botanist application approval/rejection,
+- submission approval/rejection,
+- database migrations and seed data,
+- image uploads and AI extraction.
 
 ## Contributing
 
-Contributions can follow the standard fork-and-pull-request workflow:
-
-1. Fork the repository and create a feature branch.
-2. Make and verify a focused change.
-3. Commit and push the branch to your fork.
-4. Open a pull request describing the change.
+1. Create a feature branch.
+2. Make a focused change.
+3. Run `npm run lint` and `npm run build` in `frontend`.
+4. Verify relevant backend routes against a configured MySQL database.
+5. Open a pull request with setup and testing details.
 
 ## License
 
-No license has been specified in the repository.
+No license is specified in this repository.
 
-## Author
+## Repository
 
-The repository is hosted under the GitHub account [`tayyabaakh`](https://github.com/tayyabaakh). No separate author or maintainer metadata is specified in the project manifests.
+Hosted at [tayyabaakh/FYP26_Digital-Herbarium](https://github.com/tayyabaakh/FYP26_Digital-Herbarium).
