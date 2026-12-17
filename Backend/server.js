@@ -20,6 +20,7 @@ const app = express();
 // Middleware
 app.use(cors({
   origin: [
+    'https://fyp-26-digital-herbarium-d27h-git-main-tayyabaakhs-projects.vercel.app/',
     'https://fyp-26-digital-herbarium-doo8.vercel.app',
     'https://fyp-26-digital-herbarium-s1tc.vercel.app',
     'http://localhost:5173'
