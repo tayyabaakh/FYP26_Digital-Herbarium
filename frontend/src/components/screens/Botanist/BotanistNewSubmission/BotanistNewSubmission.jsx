@@ -1,9 +1,51 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import { getSubmissionByIdApi } from "../../../../api/authApi";
 import ManualSubmission from "./ManualSubmission";
 import AISubmission from "./AISubmission";
 
 const BotanistNewSubmission = () => {
   const [submissionMode, setSubmissionMode] = useState("manual");
+  const location = useLocation();
+  const navigate = useNavigate();
+  const draftIdFromRoute = location.state?.draftId ?? null;
+  const [draft, setDraft] = useState(null);
+  const [loadingDraft, setLoadingDraft] = useState(Boolean(draftIdFromRoute));
+
+  // "Continue editing" in My Submissions navigates here with { draftId }
+  useEffect(() => {
+    if (!draftIdFromRoute) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        setLoadingDraft(true);
+        const res = await getSubmissionByIdApi(draftIdFromRoute);
+        if (cancelled) return;
+        if (res.submission.status !== "draft") {
+          toast.error("Only drafts can be edited.");
+          navigate("/botanist/my-submissions", { replace: true });
+          return;
+        }
+        setDraft(res.submission);
+      } catch (error) {
+        if (!cancelled) toast.error(error.response?.data?.message || "Could not load the draft.");
+      } finally {
+        if (!cancelled) setLoadingDraft(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [draftIdFromRoute, navigate]);
+
+  const handleDone = (result) => {
+    setDraft(null);
+    navigate(result === "submitted" ? "/botanist/my-submissions" : "/botanist/new-submission", {
+      replace: true,
+      state: null,
+    });
+  };
 
   return (
     <div className="min-h-full bg-[#f7faf8] px-6 py-7">
@@ -75,10 +117,12 @@ const BotanistNewSubmission = () => {
         </div>
 
         {/* CONTENT */}
-        {submissionMode === "manual" ? (
-          <ManualSubmission />
+        {loadingDraft ? (
+          <p className="mt-6 text-sm text-gray-500">Loading draft...</p>
+        ) : submissionMode === "manual" ? (
+          <ManualSubmission key={draft?.id ?? "new"} initialDraft={draft} onDone={handleDone} />
         ) : (
-          <AISubmission />
+          <AISubmission key={draft?.id ?? "new"} initialDraft={draft} onDone={handleDone} />
         )}
 
       </div>

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Sidebar from "../../commons/Sidebar/Sidebar";
 import Navbar from "../../commons/Sidebar/Navbar";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { ToastContainer } from "react-toastify";
 import { useDispatch } from "react-redux";
 import { logout } from "../../../store/slices/authSlice";
 import { 
@@ -84,6 +85,9 @@ export default function BotanistLayout() {
           <Outlet />
         </main>
       </div>
+
+      {/* Toasts were being fired by the submission forms but nothing rendered them */}
+      <ToastContainer position="top-right" autoClose={3000} />
 
       {/* --- CENTERED LOGOUT CONFIRMATION DIALOG MODAL --- */}
       {showLogoutModal && (

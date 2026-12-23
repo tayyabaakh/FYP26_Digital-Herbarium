@@ -30,6 +30,30 @@ export const draftSubmissionApi = async (formData) => {
   const response = await axiosInstance.post('/submissions/draft', formData);
   return response.data;
 }
+
+// PUT /api/submissions/draft/:id  — update an existing draft (fields + add/remove images)
+export const updateDraftApi = async (id, formData) => {
+  const response = await axiosInstance.put(`/submissions/draft/${id}`, formData);
+  return response.data;
+};
+
+// POST /api/submissions/:id/submit — submit a draft for review (same payload as the form)
+export const submitDraftApi = async (id, formData) => {
+  const response = await axiosInstance.post(`/submissions/${id}/submit`, formData);
+  return response.data;
+};
+
+// DELETE /api/submissions/draft/:id
+export const deleteDraftApi = async (id) => {
+  const response = await axiosInstance.delete(`/submissions/draft/${id}`);
+  return response.data;
+};
+
+// GET /api/submissions/:id — one of my submissions, with all images
+export const getSubmissionByIdApi = async (id) => {
+  const response = await axiosInstance.get(`/submissions/${id}`);
+  return response.data;
+};
 export const getMySubmissionsApi = async () => {
     const response = await axiosInstance.get("/submissions/my");
     return response.data;
@@ -56,9 +80,13 @@ export const approveSubmissionApi = async (id, comments = '') => {
 };
 
 // PUT /api/submissions/admin/reject/:id
-export const rejectSubmissionApi = async (id, comments = '') => {
-  const response = await axiosInstance.put(`/submissions/admin/reject/${id}`, {
-    comments,
-  });
+// `details` is either a string (the reason) or { rejection_reason, reviewer_comments }.
+// The old version wrapped it as { comments: details }, so the server never saw the reason.
+export const rejectSubmissionApi = async (id, details = '') => {
+  const body =
+    typeof details === 'string'
+      ? { rejection_reason: details }
+      : { rejection_reason: details?.rejection_reason, reviewer_comments: details?.reviewer_comments };
+  const response = await axiosInstance.put(`/submissions/admin/reject/${id}`, body);
   return response.data;
 };

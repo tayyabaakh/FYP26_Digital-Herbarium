@@ -164,8 +164,9 @@ const VerificationCenter = () => {
     );
   }
 
-  const rawImage = currentSubmission?.image_url || currentSubmission?.image;
-  const gallery = Array.isArray(rawImage) ? rawImage : [rawImage].filter(Boolean);
+  const gallery = Array.isArray(currentSubmission?.images) && currentSubmission.images.length
+    ? currentSubmission.images.map((img) => img.url)
+    : [currentSubmission?.image_url].filter(Boolean);
 
   return (
     <div className="max-w-7xl mx-auto p-6 space-y-6 bg-slate-50 min-h-screen relative">

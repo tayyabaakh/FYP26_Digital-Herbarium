@@ -11,6 +11,7 @@ const PlantDetail = () => {
   const { id } = useParams();
   const [plant, setPlant] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [imageIndex, setImageIndex] = useState(0);
 
   useEffect(() => {
     const getPlantData = async () => {
@@ -19,6 +20,7 @@ const PlantDetail = () => {
         const response = await fetchPlantById(id);
         const actualData = Array.isArray(response) ? response[0] : response;
         setPlant(actualData);
+        setImageIndex(0);
       } catch (error) {
         console.error("Error loading plant details:", error);
       } finally {
@@ -33,6 +35,8 @@ const PlantDetail = () => {
   );
 
   if (!plant) return <div className="min-h-screen bg-[#0B0F1A] text-white p-20">Record not found.</div>;
+
+  const images = Array.isArray(plant.images) ? plant.images : [];
 
   const taxonomyFields = [
     { label: "Scientific Name", value: `${plant.name} ${plant.species}`, render: () => <span className="italic text-emerald-400 font-semibold">{plant.name} {plant.species}</span> },
@@ -77,7 +81,23 @@ const PlantDetail = () => {
           
           {/* Left: Specimen Visualization */}
           <div className="lg:col-span-5 space-y-8">
-            <ImageDisplayCard plant={plant} />
+            <ImageDisplayCard plant={{ ...plant, image_url: images[imageIndex]?.url || plant.image_url }} />
+            {images.length > 1 && (
+              <div className="flex gap-2 overflow-x-auto">
+                {images.map((img, idx) => (
+                  <button
+                    key={img.id ?? idx}
+                    type="button"
+                    onClick={() => setImageIndex(idx)}
+                    className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 ${
+                      idx === imageIndex ? "border-emerald-500" : "border-transparent opacity-60 hover:opacity-100"
+                    }`}
+                  >
+                    <img src={img.url} alt="" className="h-full w-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
             
             <LocationDisplayCard 
               lat="52.5200" 
@@ -101,6 +121,7 @@ const PlantDetail = () => {
                   fields={[
                     { label: "Habitat Description", value: plant.habitat, fullWidth: true },
                     { label: "Specific Locality", value: plant.locality, fullWidth: true },
+                    { label: "Altitude", value: plant.altitude, fullWidth: true },
                   ]} 
                 />
               </div>

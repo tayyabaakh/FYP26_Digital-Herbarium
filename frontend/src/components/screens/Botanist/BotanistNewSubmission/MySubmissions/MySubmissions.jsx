@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { 
   MdSearch, 
   MdVisibility, 
@@ -7,12 +9,15 @@ import {
   MdLocationOn, 
   MdPerson, 
   MdEco, 
-  MdFeedback 
+  MdFeedback,
+  MdEdit,
+  MdDelete
 } from 'react-icons/md';
-import { getMySubmissionsApi } from '../../../../../api/authApi';
+import { getMySubmissionsApi, deleteDraftApi } from '../../../../../api/authApi';
 import { BACKEND_URL } from '../../../../../api/api';
 
 export default function MySubmissions() {
+  const navigate = useNavigate();
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -48,10 +53,28 @@ export default function MySubmissions() {
     return `${BACKEND_URL}/${imagePath}`;
   };
 
+  const displayName = (item) =>
+    [item.name, item.species].filter(Boolean).join(' ') || 'Unidentified';
+
+  const continueDraft = (item) =>
+    navigate('/botanist/new-submission', { state: { draftId: item.id } });
+
+  const handleDeleteDraft = async (item) => {
+    if (!window.confirm('Delete this draft and its images? This cannot be undone.')) return;
+    try {
+      await deleteDraftApi(item.id);
+      setSubmissions((prev) => prev.filter((s) => s.id !== item.id));
+      setSelectedSubmission(null);
+      toast.success('Draft deleted.');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to delete draft.');
+    }
+  };
+
   // Filter Logic
   const filteredSubmissions = submissions.filter((item) => {
     const matchesSearch = 
-      (item.species || item.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      displayName(item).toLowerCase().includes(searchTerm.toLowerCase()) ||
       (item.family || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (`SUB-${item.id}`).toLowerCase().includes(searchTerm.toLowerCase());
 
@@ -78,10 +101,9 @@ export default function MySubmissions() {
   };
 
   // Extract Image Gallery
-  const rawImages = selectedSubmission?.image_url || selectedSubmission?.image || selectedSubmission?.images;
-  const gallery = Array.isArray(rawImages) 
-    ? rawImages 
-    : [rawImages].filter(Boolean);
+  const gallery = Array.isArray(selectedSubmission?.images) && selectedSubmission.images.length
+    ? selectedSubmission.images.map((img) => img.url)
+    : [selectedSubmission?.image_url].filter(Boolean);
 
   return (
     <div className="space-y-6">
@@ -107,7 +129,7 @@ export default function MySubmissions() {
 
         {/* Status Tabs */}
         <div className="flex flex-wrap items-center gap-2">
-          {['All', 'Approved', 'Pending', 'Rejected', 'Revision'].map((status) => {
+          {['All', 'Draft', 'Pending', 'Approved', 'Rejected'].map((status) => {
             const count = countByStatus(status);
             const isActive = statusFilter === status;
             return (
@@ -162,7 +184,7 @@ export default function MySubmissions() {
                     {/* Plant Name */}
                     <td className="py-4 px-6">
                       <p className="font-semibold italic text-gray-800">
-                        {item.species || item.name || 'Unidentified'}
+                        {displayName(item)}
                       </p>
                       {item.author && <p className="text-xs text-gray-400 font-normal">{item.author}</p>}
                     </td>
@@ -174,7 +196,7 @@ export default function MySubmissions() {
 
                     {/* Date Submitted */}
                     <td className="py-4 px-6 text-gray-500 text-xs">
-                      {item.created_at ? new Date(item.created_at).toISOString().split('T')[0] : '—'}
+                      {item.created_at ? new Date(item.created_at).toLocaleDateString() : '—'}
                     </td>
 
                     {/* Status Badge */}
@@ -184,7 +206,7 @@ export default function MySubmissions() {
                           ? 'bg-emerald-100/70 text-emerald-700'
                           : item.status?.toLowerCase() === 'rejected'
                           ? 'bg-rose-100/70 text-rose-700'
-                          : item.status?.toLowerCase() === 'revision'
+                          : item.status?.toLowerCase() === 'draft'
                           ? 'bg-amber-100/70 text-amber-700'
                           : 'bg-slate-100 text-slate-600'
                       }`}>
@@ -194,7 +216,7 @@ export default function MySubmissions() {
 
                     {/* Feedback */}
                     <td className="py-4 px-6 text-xs text-gray-500 max-w-xs truncate">
-                      {item.reviewer_comments || item.feedback || '—'}
+                      {item.rejection_reason || '—'}
                     </td>
 
                     {/* Actions */}
@@ -206,6 +228,24 @@ export default function MySubmissions() {
                       >
                         <MdVisibility size={18} />
                       </button>
+                      {item.status === 'draft' && (
+                        <>
+                          <button
+                            onClick={() => continueDraft(item)}
+                            className="p-2 text-gray-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-colors cursor-pointer"
+                            title="Continue editing draft"
+                          >
+                            <MdEdit size={18} />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteDraft(item)}
+                            className="p-2 text-gray-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+                            title="Delete draft"
+                          >
+                            <MdDelete size={18} />
+                          </button>
+                        </>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -237,7 +277,7 @@ export default function MySubmissions() {
                 ? 'bg-emerald-100 text-emerald-700'
                 : selectedSubmission.status?.toLowerCase() === 'rejected'
                 ? 'bg-rose-100 text-rose-700'
-                : selectedSubmission.status?.toLowerCase() === 'revision'
+                : selectedSubmission.status?.toLowerCase() === 'draft'
                 ? 'bg-amber-100 text-amber-700'
                 : 'bg-slate-100 text-slate-600'
             }`}>
@@ -245,7 +285,7 @@ export default function MySubmissions() {
             </span>
           </div>
           <h2 className="text-2xl font-bold italic text-gray-800">
-            {selectedSubmission.name || selectedSubmission.species || 'N/A'}
+            {displayName(selectedSubmission)}
           </h2>
         </div>
         
@@ -298,7 +338,7 @@ export default function MySubmissions() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="bg-gray-50 p-3 rounded-2xl border border-gray-100">
               <span className="text-[10px] font-bold text-gray-400 uppercase block">Plant Name</span>
-              <span className="text-xs font-semibold text-gray-800 italic">{selectedSubmission.name || 'N/A'}</span>
+              <span className="text-xs font-semibold text-gray-800 italic">{displayName(selectedSubmission)}</span>
             </div>
             <div className="bg-gray-50 p-3 rounded-2xl border border-gray-100">
               <span className="text-[10px] font-bold text-gray-400 uppercase block">Family</span>
@@ -370,6 +410,10 @@ export default function MySubmissions() {
               <span className="text-xs font-mono font-semibold text-gray-800">{selectedSubmission.latitude || 'N/A'}</span>
             </div>
             <div className="bg-gray-50 p-3 rounded-2xl border border-gray-100">
+              <span className="text-[10px] font-bold text-gray-400 uppercase block">Altitude</span>
+              <span className="text-xs font-semibold text-gray-800">{selectedSubmission.altitude || 'N/A'}</span>
+            </div>
+            <div className="bg-gray-50 p-3 rounded-2xl border border-gray-100">
               <span className="text-[10px] font-bold text-gray-400 uppercase block">Longitude</span>
               <span className="text-xs font-mono font-semibold text-gray-800">{selectedSubmission.longitude || 'N/A'}</span>
             </div>
@@ -377,14 +421,14 @@ export default function MySubmissions() {
         </div>
 
         {/* Section 5: Admin Feedback (If Any) */}
-        {(selectedSubmission.reviewer_comments || selectedSubmission.feedback) && (
+        {selectedSubmission.rejection_reason && (
           <div className="bg-amber-50/60 p-4 rounded-2xl border border-amber-200/60 space-y-1">
             <div className="flex items-center gap-1.5 text-amber-800 font-bold text-xs">
               <MdFeedback size={16} />
-              <span>Admin Feedback / Reviewer Notes</span>
+              <span>Reason for rejection</span>
             </div>
             <p className="text-xs text-amber-900 leading-relaxed">
-              {selectedSubmission.reviewer_comments || selectedSubmission.feedback}
+              {selectedSubmission.rejection_reason}
             </p>
           </div>
         )}
@@ -393,6 +437,14 @@ export default function MySubmissions() {
 
       {/* Modal Footer */}
       <div className="pt-2 flex justify-end border-t border-gray-100">
+        {selectedSubmission.status === 'draft' && (
+          <button
+            onClick={() => continueDraft(selectedSubmission)}
+            className="mr-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer"
+          >
+            Continue editing
+          </button>
+        )}
         <button
           onClick={handleCloseModal}
           className="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs rounded-xl transition-colors cursor-pointer"
