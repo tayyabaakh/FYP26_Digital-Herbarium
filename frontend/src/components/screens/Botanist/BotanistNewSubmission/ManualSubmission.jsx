@@ -2,7 +2,7 @@ import { useState } from "react";
 import { submissionApi, draftSubmissionApi } from "../../../../api/authApi";
 
 import FormInput from "../../../commons/Form/FormInput";
-import FormSelect from "../../../commons/Form/FormSelect";
+// import FormSelect from "../../../commons/Form/FormSelect";
 import FormSectionTitle from "../../../commons/Form/FormSelectionTitle";
 import { toast } from "react-toastify";
 import SubmissionReasonModal from "./SubmissionReasonModal";
@@ -26,7 +26,7 @@ const INITIAL_FORM_DATA = {
 
   latitude: "",
   longitude: "",
-  image: null,
+  images: [],
 };
 
 const ManualSubmission = () => {
@@ -57,6 +57,7 @@ const ManualSubmission = () => {
     // data.append("species", formData.species.trim());
 
     data.append("altitude", formData.altitude.trim());
+    data.append("ai_identified", "false");
 
     data.append("collection_no", formData.collection_no.trim());
 
@@ -82,10 +83,14 @@ const ManualSubmission = () => {
     data.append("longitude", formData.longitude || "");
 
     // Add image
-    if (formData.image) {
-      data.append("image", formData.image);
-    }
+    // if (formData.image) {
+    //   data.append("image", formData.image);
+    // }
 
+    // Add multiple images
+  formData.images.forEach((image) => {
+    data.append("images", image);
+  });
     return data;
   };
 
@@ -93,28 +98,71 @@ const ManualSubmission = () => {
   //   hnadleImageChange
   //   ==========================================
 
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
+  // const handleImageChange = (e) => {
+  //   const file = e.target.files[0];
 
-    if (!file) return;
+  //   if (!file) return;
 
-    // Validate file type
-    if (!file.type.startsWith("image/")) {
-      alert("Please select an image file.");
-      return;
+  //   // Validate file type
+  //   if (!file.type.startsWith("image/")) {
+  //     alert("Please select an image file.");
+  //     return;
+  //   }
+
+  //   // Validate file size - 5 MB
+  //   if (file.size > 5 * 1024 * 1024) {
+  //     alert("Image size must be less than 5 MB.");
+  //     return;
+  //   }
+
+  //   setFormData((prev) => ({
+  //     ...prev,
+  //     image: file,
+  //   }));
+  // };
+const handleImageChange = (e) => {
+  const selectedFiles = Array.from(e.target.files);
+
+  if (!selectedFiles.length) return;
+
+  const MAX_IMAGES = 5;
+  const MAX_SIZE = 5 * 1024 * 1024;
+
+  const validFiles = [];
+
+  for (const file of selectedFiles) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      toast.error(`${file.name}: Only JPG, PNG, and WEBP images are allowed.`);
+      continue;
     }
 
-    // Validate file size - 5 MB
-    if (file.size > 5 * 1024 * 1024) {
-      alert("Image size must be less than 5 MB.");
-      return;
+    if (file.size > MAX_SIZE) {
+      toast.error(`${file.name}: Image size must be less than 5 MB.`);
+      continue;
     }
 
-    setFormData((prev) => ({
+    validFiles.push(file);
+  }
+
+  setFormData((prev) => {
+    const remainingSlots = MAX_IMAGES - prev.images.length;
+
+    if (validFiles.length > remainingSlots) {
+      toast.error(`You can upload a maximum of ${MAX_IMAGES} images.`);
+    }
+
+    return {
       ...prev,
-      image: file,
-    }));
-  };
+      images: [
+        ...prev.images,
+        ...validFiles.slice(0, remainingSlots),
+      ],
+    };
+  });
+
+  // Allow selecting the same file again if needed
+  e.target.value = "";
+};
 
   //   ==========================================
   //   SUBMIT
@@ -152,20 +200,25 @@ const ManualSubmission = () => {
     try {
       setIsSubmitting(true);
 
+      // const payload = createFormData();
+      // payload.append("status", "draft");
+
+      // console.log("Saving draft:", payload);
+
+      // const response = await draftSubmissionApi(payload);
+
+      // console.log("Draft saved:", response.data);
+
+
       const payload = createFormData();
-      payload.append("status", "draft");
 
-      console.log("Saving draft:", payload);
+      await draftSubmissionApi(payload);
 
-      const response = await draftSubmissionApi(payload);
-
-      console.log("Draft saved:", response.data);
-
-      alert("Draft saved successfully!");
+      toast.success("Draft saved successfully!");
     } catch (error) {
       console.error("Draft save failed:", error);
 
-      alert(error.response?.data?.message || "Failed to save draft.");
+      toast.error(error.response?.data?.message || "Failed to save draft.");
     } finally {
       setIsSubmitting(false);
     }
@@ -351,7 +404,7 @@ const ManualSubmission = () => {
             IMAGE
         ========================================== */}
 
-        <div className="mt-7">
+        {/* <div className="mt-7">
           <FormSectionTitle title="Plant Images" />
 
           <label
@@ -376,7 +429,74 @@ const ManualSubmission = () => {
             />
             {formData.image && <p>Selected image: {formData.image.name}</p>}
           </label>
+        </div>*/}
+
+        {/* ==========================================
+    IMAGE
+========================================== */}
+
+<div className="mt-7">
+  <FormSectionTitle title="Plant Images" />
+
+  <label
+    htmlFor="images"
+    className="flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#cbded1] bg-[#f5faf7] hover:border-[#16a34a]"
+  >
+    <p className="text-[14px] font-medium text-[#0b2d1d]">
+      Upload plant images
+    </p>
+
+    <p className="mt-1 text-[11px] text-[#739080]">
+      Whole plant, leaves, flowers, seeds — JPG/PNG/WEBP, max 5 MB each
+    </p>
+
+    <p className="mt-1 text-[11px] text-[#739080]">
+      Maximum 5 images
+    </p>
+
+    <input
+      id="images"
+      name="images"
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      multiple
+      className="hidden"
+      onChange={handleImageChange}
+    />
+  </label>
+
+  {formData.images.length > 0 && (
+    <div className="mt-4 space-y-2">
+      <p className="text-sm font-medium text-[#0b2d1d]">
+        Selected Images ({formData.images.length}/5)
+      </p>
+
+      {formData.images.map((image, index) => (
+        <div
+          key={`${image.name}-${index}`}
+          className="flex items-center justify-between rounded-lg border border-[#dce7df] bg-[#f5faf7] p-3"
+        >
+          <span className="truncate text-sm text-[#33483b]">
+            {index + 1}. {image.name}
+          </span>
+
+          <button
+            type="button"
+            onClick={() => {
+              setFormData((prev) => ({
+                ...prev,
+                images: prev.images.filter((_, i) => i !== index),
+              }));
+            }}
+            className="ml-3 text-sm font-medium text-red-600"
+          >
+            Remove
+          </button>
         </div>
+      ))}
+    </div>
+  )}
+</div>
 
         {/* ==========================================
             ACTIONS

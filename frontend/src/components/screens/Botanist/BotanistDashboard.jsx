@@ -26,6 +26,7 @@ import {
 } from "recharts";
 
 import { getBotanistDashboardApi } from "../../../api/dashboardApi";
+import { getMySubmissionsApi } from "../../../api/authApi";
 
 
 const BotanistDashboard = () => {
@@ -1089,7 +1090,7 @@ const BotanistDashboard = () => {
 
             <button
               onClick={() =>
-                navigate("/botanist/submissions")
+                navigate(getMySubmissionsApi())
               }
               className="
                 flex

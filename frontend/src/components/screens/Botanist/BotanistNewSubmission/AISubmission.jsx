@@ -405,7 +405,7 @@ import {
 } from "../../../../api/authApi";
 
 import FormInput from "../../../commons/Form/FormInput";
-import FormSelect from "../../../commons/Form/FormSelect";
+// import FormSelect from "../../../commons/Form/FormSelect";
 import FormSectionTitle from "../../../commons/Form/FormSelectionTitle";
 import { toast } from "react-toastify";
 import SubmissionReasonModal from "./SubmissionReasonModal";
@@ -521,6 +521,8 @@ const AISubmission = () => {
     data.append("name", formData.name.trim());
     data.append("family", formData.family.trim());
     data.append("species", formData.species.trim());
+    // Identify this as an AI submission.
+    data.append("ai_identified", "true");
     data.append("altitude", formData.altitude.trim());
     data.append("collection_no", formData.collection_no.trim());
     data.append("habitat", formData.habitat.trim());
