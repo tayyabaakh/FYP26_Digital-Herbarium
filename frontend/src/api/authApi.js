@@ -183,3 +183,13 @@ export const rejectSubmissionApi = async (
 
     return response.data;
 };
+
+
+
+export const getSubmissionByIdApi = async (id) => {
+    const response = await axiosInstance.get(
+        `/submissions/${id}`
+    );
+
+    return response.data;
+};

@@ -89,7 +89,8 @@ const {
     getMySubmissions,
     rejectSubmission,
     approveSubmission,
-    getAllSubmissionsForAdmin
+    getAllSubmissionsForAdmin,
+    getSubmissionById
 } = require("../controllers/submissionController");
 
 const { protect } = require("../middlewares/authMiddleware");
@@ -164,6 +165,13 @@ router.put(
     protect,
     authorizeRoles("admin"),
     rejectSubmission
+);
+
+router.get(
+    "/:id",
+    protect,
+    authorizeRoles("botanist"),
+    getSubmissionById
 );
 
 module.exports = router;

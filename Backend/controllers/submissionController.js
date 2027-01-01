@@ -3596,6 +3596,66 @@ const rejectSubmission = async (req, res) => {
     }
 };
 
+
+
+// =====================================================
+// GET SINGLE SUBMISSION BY ID
+// GET /api/submissions/:id
+// =====================================================
+
+const getSubmissionById = async (req, res) => {
+    try {
+        const botanistId = getBotanistId(req);
+        const submissionId = Number(req.params.id);
+
+        if (!botanistId) {
+            throw createHttpError("Authentication required.", 401);
+        }
+
+        if (!Number.isInteger(submissionId) || submissionId <= 0) {
+            throw createHttpError("Invalid submission ID.");
+        }
+
+        const [rows] = await db.query(
+            `SELECT *
+             FROM botanist_submissions
+             WHERE id = ?
+               AND botanist_id = ?`,
+            [submissionId, botanistId]
+        );
+
+        if (!rows.length) {
+            throw createHttpError("Submission not found.", 404);
+        }
+
+        const submission = rows[0];
+
+        const imagesBySubmission = await getSubmissionImages([
+            submissionId
+        ]);
+
+        let images = imagesBySubmission[submissionId] || [];
+
+        if (!images.length) {
+            images = getLegacyImageFallback(submission);
+        }
+
+        return res.status(200).json({
+            success: true,
+            submission: {
+                ...submission,
+                images
+            }
+        });
+    } catch (error) {
+        return sendError(
+            res,
+            error,
+            "Failed to retrieve submission."
+        );
+    }
+};
+
 // =====================================================
 // EXPORT CONTROLLERS
 // =====================================================
@@ -3608,5 +3668,6 @@ module.exports = {
     getMySubmissions,
     getAllSubmissionsForAdmin,
     approveSubmission,
-    rejectSubmission
+    rejectSubmission,
+    getSubmissionById
 };
