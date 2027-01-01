@@ -1,6 +1,9 @@
+
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import { getTotalStats } from "../../../utils/botanicalLoader";
 
 import {
   loginThunk,
@@ -12,12 +15,11 @@ const LoginPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const {
-    loginLoading,
-    error,
-    isAuthenticated,
-    user,
-  } = useSelector((state) => state.auth);
+  const { loginLoading, error, isAuthenticated, user } = useSelector(
+    (state) => state.auth,
+  );
+
+  const stats = getTotalStats();
 
   const [activeTab, setActiveTab] = useState("admin");
   const [email, setEmail] = useState("");
@@ -31,7 +33,6 @@ const LoginPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Clear previous errors
     setLocalError("");
     dispatch(clearError());
 
@@ -40,71 +41,39 @@ const LoginPage = () => {
         loginThunk({
           email: email.trim(),
           password,
-        })
+        }),
       ).unwrap();
 
       const role = result?.user?.role;
 
-      // ------------------------------------------------------
-      // Validate selected login tab
-      // ------------------------------------------------------
       if (activeTab === "admin" && role !== "admin") {
         dispatch(logout());
-
-        setLocalError(
-          "Access denied. Please use the Botanist tab to sign in."
-        );
-
+        setLocalError("Access denied. Please use the Botanist tab to sign in.");
         return;
       }
 
-      if (
-        activeTab === "botanist" &&
-        role !== "botanist"
-      ) {
+      if (activeTab === "botanist" && role !== "botanist") {
         dispatch(logout());
-
         setLocalError(
-          "Access denied. Please use an approved botanist account."
+          "Access denied. Please use an approved botanist account.",
         );
-
         return;
       }
 
-      // ------------------------------------------------------
-      // Navigate after successful + valid login
-      // ------------------------------------------------------
       if (role === "admin") {
-        navigate("/admin/dashboard", {
-          replace: true,
-        });
+        navigate("/admin/dashboard", { replace: true });
       } else if (role === "botanist") {
-        navigate("/botanist/dashboard", {
-          replace: true,
-        });
+        navigate("/botanist/dashboard", { replace: true });
       } else {
-        navigate("/", {
-          replace: true,
-        });
+        navigate("/", { replace: true });
       }
-
     } catch (err) {
-      /*
-       * IMPORTANT:
-       * loginThunk.rejectWithValue() causes .unwrap()
-       * to throw the rejected payload here.
-       */
-
       const message =
         typeof err === "string"
           ? err
-          : err?.message ||
-            "Incorrect email or password. Please try again.";
+          : err?.message || "Incorrect email or password. Please try again.";
 
       setLocalError(message);
-
-      // Make sure we stay on /login.
-      // No navigation is performed here.
     }
   };
 
@@ -113,10 +82,8 @@ const LoginPage = () => {
   // ==========================================================
   const switchTab = (tab) => {
     setActiveTab(tab);
-
     setLocalError("");
     dispatch(clearError());
-
     setEmail("");
     setPassword("");
   };
@@ -125,38 +92,22 @@ const LoginPage = () => {
   // REDIRECT IF ALREADY AUTHENTICATED
   // ==========================================================
   useEffect(() => {
-    /*
-     * This is only relevant when LoginPage is rendered while
-     * an authenticated session already exists.
-     *
-     * During a failed login, authSlice clears authentication,
-     * so this effect will NOT redirect the user.
-     */
     if (!isAuthenticated || !user) {
       return;
     }
 
     if (user.role === "admin") {
-      navigate("/admin/dashboard", {
-        replace: true,
-      });
+      navigate("/admin/dashboard", { replace: true });
     } else if (user.role === "botanist") {
-      navigate("/botanist/dashboard", {
-        replace: true,
-      });
+      navigate("/botanist/dashboard", { replace: true });
     } else {
-      navigate("/", {
-        replace: true,
-      });
+      navigate("/", { replace: true });
     }
   }, [isAuthenticated, user, navigate]);
 
   return (
     <div className="flex min-h-screen font-sans">
-
-      {/* =====================================================
-          LEFT PANEL
-      ====================================================== */}
+      {/* LEFT PANEL */}
       <div
         className="flex-1 flex flex-col justify-center px-12 py-16 text-white"
         style={{
@@ -179,12 +130,9 @@ const LoginPage = () => {
           to="/"
           className="inline-flex items-center text-md font-bold text-gray-100 hover:text-emerald-700 transition-colors mb-4"
         >
-          <span className="mr-2 mt-2">
-            <span className="material-symbols-outlined">
-              keyboard_backspace
-            </span>
+          <span className="mr-2 mt-2 inline-flex">
+            <ArrowLeft size={22} strokeWidth={2} />
           </span>
-
           Go back to KUH Digital Herbarium
         </Link>
 
@@ -194,10 +142,7 @@ const LoginPage = () => {
           </div>
 
           <div>
-            <div className="font-bold text-lg text-white">
-              KUH
-            </div>
-
+            <div className="font-bold text-lg text-white">KUH</div>
             <div className="text-xs tracking-widest text-[#95d5b2]">
               Karachi University Herbarium
             </div>
@@ -211,24 +156,24 @@ const LoginPage = () => {
         </h1>
 
         <p className="text-[#95d5b2] text-sm leading-relaxed mb-12 max-w-md">
-          Preserving and digitising Pakistan's rich botanical
-          heritage for researchers, scientists and future
-          generations.
+          Preserving and digitising Pakistan's rich botanical heritage for
+          researchers, scientists and future generations.
         </p>
 
+        {/* BOTANICAL STATISTICS */}
         <div className="flex flex-wrap gap-4">
           {[
             {
-              value: "12,400+",
-              label: "Plant Records",
+              value: `${stats?.totalSpecies ?? 0}+`,
+              label: "Species Recorded",
             },
             {
-              value: "340+",
-              label: "Botanists",
+              value: `${stats?.totalFamilies ?? 0}+`,
+              label: "Plant Families",
             },
             {
-              value: "4",
-              label: "Provinces Covered",
+              value: `${stats?.totalGenera ?? 0}+`,
+              label: "Genera Documented",
             },
           ].map((stat) => (
             <div
@@ -236,28 +181,22 @@ const LoginPage = () => {
               className="rounded-xl px-6 py-5 min-w-[120px]"
               style={{
                 background: "rgba(45,106,79,0.3)",
-                border:
-                  "1px solid rgba(149,213,178,0.2)",
+                border: "1px solid rgba(149,213,178,0.2)",
               }}
             >
               <div className="text-2xl font-bold text-[#52b788] mb-1">
                 {stat.value}
               </div>
 
-              <div className="text-xs text-[#95d5b2]">
-                {stat.label}
-              </div>
+              <div className="text-xs text-[#95d5b2]">{stat.label}</div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* =====================================================
-          RIGHT PANEL
-      ====================================================== */}
+      {/* RIGHT PANEL */}
       <div className="flex-1 bg-[#f8f9f8] flex items-center justify-center px-12 py-16">
         <div className="bg-white rounded-2xl p-10 w-full max-w-[480px] shadow-[0_4px_24px_rgba(0,0,0,0.06)]">
-
           {/* Tabs */}
           <div className="flex bg-[#f0f0f0] rounded-xl p-1 mb-8 gap-1">
             {["botanist", "admin"].map((tab) => (
@@ -277,9 +216,7 @@ const LoginPage = () => {
                   }
                 `}
               >
-                {tab === "admin"
-                  ? "Administrator"
-                  : "Botanist"}
+                {tab === "admin" ? "Administrator" : "Botanist"}
               </button>
             ))}
           </div>
@@ -303,11 +240,7 @@ const LoginPage = () => {
           )}
 
           {/* Form */}
-          <form
-            onSubmit={handleSubmit}
-            className="flex flex-col"
-            noValidate={false}
-          >
+          <form onSubmit={handleSubmit} className="flex flex-col">
             {/* Email */}
             <div className="mb-5">
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -341,11 +274,7 @@ const LoginPage = () => {
 
               <div className="relative">
                 <input
-                  type={
-                    showPassword
-                      ? "text"
-                      : "password"
-                  }
+                  type={showPassword ? "text" : "password"}
                   name="password"
                   autoComplete="current-password"
                   value={password}
@@ -360,17 +289,9 @@ const LoginPage = () => {
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setShowPassword(
-                      !showPassword
-                    )
-                  }
+                  onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-base p-1 bg-transparent border-none cursor-pointer"
-                  aria-label={
-                    showPassword
-                      ? "Hide password"
-                      : "Show password"
-                  }
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? "🙈" : "👁"}
                 </button>
@@ -404,9 +325,7 @@ const LoginPage = () => {
                 }
               `}
             >
-              {loginLoading
-                ? "Signing in..."
-                : "Sign In →"}
+              {loginLoading ? "Signing in..." : "Sign In →"}
             </button>
           </form>
 
